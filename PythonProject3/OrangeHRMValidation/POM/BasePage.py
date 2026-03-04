@@ -62,3 +62,4 @@ class BasePage:
             return element.is_enabled()
         except:
             return False
+

@@ -25,9 +25,23 @@ class LoginPage(BasePage):
     mainmenu_item_xpath = "//ul[@class='oxd-main-menu']//span[normalize-space()='{}']"
     add_user_button_xpath = "//i[contains(@class,'oxd-button-icon')]"
     add_user_form_xpath = "//h6[normalize-space()='Add User']"
-    role_dropdown_xpath = "//label[text()='User Role']/following-sibling::div//i"
+    role_dropdown_xpath = "(//div[@class='oxd-select-text--after']/i)[1]"
+    status_dropdown_xpath = "(//div[@class='oxd-select-text--after']/i)[2]"
     role_option_xpath = "//div[@role='option']//span[text()='{}']"
     employee_name_input_xpath = "//input[contains(@placeholder,'Type for hints')]"
+    status_option_xpath ="//div[@class ='oxd-select-option' and @ role='option']/span[contains(text(),'{}')]"
+    new_username_input_xpath = "(//div[@class='oxd-form-row user-password-row']/preceding::input[@class='oxd-input oxd-input--active'])[2]"
+    new_password_input_xpath = "(//label[contains(text(),'Password')]/following::input[@class='oxd-input oxd-input--active'])[1]"
+    confirm_new_password_input_xpath = "//label[contains(text(),'Confirm Password')]/following::input[@class='oxd-input oxd-input--active']"
+    save_button_xpath = "//button[@type='submit']"
+    created_username_xpath = "//div[@class='oxd-table-cell oxd-padding-cell' and contains(@style,'flex')]/div[contains(text(),'{}')]"
+    User_search_button_xpath = "//button[@type='submit']"
+    logout_button_xpath = "//a[@role='menuitem' and contains(text(),'Logout')]"
+    user_profile_icon_xpath = "//i[contains(@class,'oxd-userdropdown-icon')]"
+    user_name_input_xpath = "(//div[@class='oxd-table-card-cell']/div[@class='data'])[2]"
+    employee_name_option_xpath = "//div[@role ='option']//span[contains(normalize-space(),'{}')]"
+    search_input_xpath = "//label[contains(text(),'Username')]/following::input[@class='oxd-input oxd-input--active']"
+
 
     def enter_username(self, username):
         self.type_text("username_name", self.username_name, username)
@@ -84,8 +98,8 @@ class LoginPage(BasePage):
         for item in main_menu_items:
             log.info(f"Main menu item: {item}")
             final_mainmenu_item_xpath = self.mainmenu_item_xpath.format(item)
-            if (self.is_element_visible("mainmenu_item_xpath", final_mainmenu_item_xpath)
-                    and self.is_element_enabled("mainmenu_item_xpath", final_mainmenu_item_xpath)):
+            if (self.is_element_visible("final_mainmenu_item_xpath", final_mainmenu_item_xpath)
+                    and self.is_element_enabled("final_mainmenu_item_xpath", final_mainmenu_item_xpath)):
                 log.info(f"Main menu item '{item}' is visible.")
             else:
                 log.error(f"Main menu item '{item}' is not visible.")
@@ -101,30 +115,36 @@ class LoginPage(BasePage):
     def click_add_user_button(self):
         log.info("Clicking add user button")
         self.click_element("add_user_button_xpath", self.add_user_button_xpath)
-        self.wait.until(EC.visibility_of_element_located(self.get_element("add_user_button_xpath",self.add_user_button_xpath)))
 
     def add_user_role(self, role):
         log.info(f"Selecting user role: {role}")
         self.click_element("role_dropdown_xpath", self.role_dropdown_xpath)
         self.click_element("role_option_xpath", self.role_option_xpath.format(role))
 
+
+    def add_status(self,  status):
+        log.info(f"Selecting status: {status}")
+        self.click_element("status_dropdown_xpath", "(//div[@class='oxd-select-text--after']/i)[2]")
+        self.click_element("status_option_xpath", self.role_option_xpath.format(status))
+
     def enter_employee_name(self,  employee_name):
         log.info(f"Entering employee name: {employee_name}")
         self.type_text("employee_name_input_xpath", self.employee_name_input_xpath, employee_name)
-        self.wait.until(EC.visibility_of_element_located((By.XPATH, f"//div[@role='option']//span[text()='{employee_name}']")))
-        self.click_element("employee_name_option_xpath", f"//div[@role='option']//span[text()='{employee_name}']")
+        self.wait.until(EC.visibility_of_element_located((By.XPATH, self.employee_name_option_xpath.format(employee_name))))
+        self.click_element("employee_name_option_xpath", self.employee_name_option_xpath.format(employee_name))
 
     def enter_new_username(self,  new_username):
         log.info(f"Entering new username: {new_username}")
-        self.type_text("new_username_input_xpath", "//label[text()='Username']/following-sibling::div/input", new_username)
+        self.type_text("new_username_input_xpath", self.new_username_input_xpath, new_username)
 
     def enter_new_password(self, new_password):
         log.info("Entering new password")
-        self.type_text("new_password_input_xpath", "//label[text()='Password']/following-sibling::div/input", new_password)
+        self.type_text("new_password_input_xpath", self.new_password_input_xpath, new_password)
 
     def confirm_new_password(self,  new_password):
         log.info("Confirming new password")
-        self.type_text("confirm_new_password_input_xpath", "//label[text()='Confirm Password']/following-sibling::div/input", new_password)
+        self.type_text("confirm_new_password_input_xpath", self.confirm_new_password_input_xpath, new_password)
+
     def click_save_button(self):
         log.info("Clicking save button")
         self.click_element("save_button_xpath", "//button[@type='submit']")
@@ -132,7 +152,14 @@ class LoginPage(BasePage):
 
     def verify_user_creation(self, new_username):
         log.info(f"Verifying user creation for username: {new_username}")
-        search_input_xpath = "//div[@class='oxd-table-filter']//input[@placeholder='Type for hints...']"
-        self.type_text("search_input_xpath", search_input_xpath, new_username)
-        self.wait.until(EC.text_to_be_present_in_element((By.XPATH, "//div[@class='oxd-table-body']//div[@role='row']//div[@role='cell'][2]"), new_username))
-        return self.retrieve_element_text("created_username_xpath", "//div[@class='oxd-table-body']//div[@role='row']//div[@role='cell'][2]") == new_username
+        self.type_text("search_input_xpath", self.search_input_xpath, new_username)
+        self.click_element("User_search_button_xpath", self.User_search_button_xpath)
+        element = self.wait.until(EC.visibility_of_element_located((By.XPATH,self.created_username_xpath.format(new_username))))
+        print(element)
+        return element.text == new_username
+
+    def click_logout_button(self):
+        log.info("Logging out of the application")
+        self.click_element("user_profile_icon_xpath", self.user_profile_icon_xpath)
+        self.click_element("logout_button_xpath", self.logout_button_xpath)
+        self.wait.until(EC.url_contains("auth/login"))
